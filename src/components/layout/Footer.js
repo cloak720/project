@@ -16,13 +16,13 @@ const linksFor = (session) => {
     return [
       { to: "/user-request", label: "Ask for help" },
       { to: "/my-requests", label: "My requests" },
-      { to: "/volunteer-opportunities", label: "Opportunities" },
+      { to: "/volunteer-opportunities", label: "Projects" },
     ];
   }
   if (session.role === ROLES.VOLUNTEER) {
     return [
       { to: "/volunteer-home", label: "Open requests" },
-      { to: "/volunteer-opportunities", label: "Opportunities" },
+      { to: "/volunteer-opportunities", label: "Projects" },
       { to: "/user-profile", label: "Your profile" },
     ];
   }

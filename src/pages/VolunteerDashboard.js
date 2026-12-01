@@ -290,33 +290,9 @@ const VolunteerDashboard = () => {
         <SkeletonGrid count={3} height={300} label="Loading the noticeboard" />
       ) : (
         <>
-          <Note
-            label="Your volunteering so far"
-            signOff="— thank you, truly"
-            lines={[
-              ...active.slice(0, 2).map((r) => (
-                <>
-                  You're helping {r.user?.firstName || "a neighbor"} with “{r.requestType}”, needed by {formatDate(r.deadline)}.{" "}
-                  <NoteAction onClick={() => setTab("tasks")}>Their details</NoteAction>
-                </>
-              )),
-              active.length > 2 && `…plus ${plural(active.length - 2, "more task")} on your list.`,
-              upcoming[0] && `Next community project: ${upcoming[0].name}, ${formatDate(upcoming[0].deadline)}.`,
-              done.length > 0 && `You've helped ${plural(done.length, "neighbor")} so far. That adds up.`,
-              done.length === 0 &&
-                active.length === 0 &&
-                "Your first job is the hardest one to pick. Anything on the board below would be a great start.",
-              reviews.length > 0 && (
-                <>
-                  Neighbors rate your help {avg} out of 5. <NoteAction onClick={() => setTab("reviews")}>Read what they said</NoteAction>
-                </>
-              ),
-            ]}
-          />
-
           <div className="front__grid">
             <div>
-              <div className="toolbar">
+              <div className="toolbar" data-tour="volunteer-tabs">
                 <Tabs
                   idBase="volunteer"
                   label="Dashboard sections"
@@ -336,7 +312,30 @@ const VolunteerDashboard = () => {
               </TabPanel>
             </div>
 
-            <aside className="sidebar" aria-label="Your calendar">
+            <aside className="sidebar" aria-label="Your volunteering">
+              <Note
+                label="Your volunteering so far"
+                signOff="— thank you, truly"
+                lines={[
+                  ...active.slice(0, 2).map((r) => (
+                    <>
+                      You're helping {r.user?.firstName || "a neighbor"} with “{r.requestType}”, needed by {formatDate(r.deadline)}.{" "}
+                      <NoteAction onClick={() => setTab("tasks")}>Their details</NoteAction>
+                    </>
+                  )),
+                  active.length > 2 && `…plus ${plural(active.length - 2, "more task")} on your list.`,
+                  upcoming[0] && `Next community project: ${upcoming[0].name}, ${formatDate(upcoming[0].deadline)}.`,
+                  done.length > 0 && `You've helped ${plural(done.length, "neighbor")} so far. That adds up.`,
+                  done.length === 0 &&
+                    active.length === 0 &&
+                    "Your first job is the hardest one to pick. Anything on the board would be a great start.",
+                  reviews.length > 0 && (
+                    <>
+                      Neighbors rate your help {avg} out of 5. <NoteAction onClick={() => setTab("reviews")}>Read what they said</NoteAction>
+                    </>
+                  ),
+                ]}
+              />
               <div className="side-card">
                 <div className="row row--between">
                   <p className="kicker kicker--plain">Your projects</p>

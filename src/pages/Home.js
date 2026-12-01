@@ -245,7 +245,7 @@ const residentNote = ({ pending, accepted, completed, toRate }) => {
   if (toRate.length) {
     lines.push(
       <>
-        {names(toRate)} finished a job for you. <NoteAction to="/my-requests">Say thanks</NoteAction>, it means more than you'd think.
+        {names(toRate)} finished a job for you. <NoteAction to="/contact?tab=feedback">Say thanks</NoteAction>, it means more than you'd think.
       </>
     );
   } else if (completed.length) {
@@ -295,7 +295,7 @@ const ResidentHome = ({ session }) => {
           </h1>
           <p className="lede">{headline}</p>
         </div>
-        <Link to="/user-request" className="btn btn--primary btn--lg">
+        <Link to="/user-request" className="btn btn--primary btn--lg" data-tour="ask">
           <PlusCircle size={18} /> Ask for help
         </Link>
       </motion.header>
@@ -306,10 +306,8 @@ const ResidentHome = ({ session }) => {
         <SkeletonGrid count={3} />
       ) : (
         <>
-          <Note label="Where things stand" lines={residentNote(summary)} signOff="— from the NeighborAid desk" />
-
           <div className="front__grid">
-            <section aria-labelledby="active-title">
+            <section aria-labelledby="active-title" data-tour="home-main">
               <SectionHead
                 id="active-title"
                 title="Your open requests"
@@ -357,6 +355,7 @@ const ResidentHome = ({ session }) => {
             </section>
 
             <aside className="sidebar" aria-label="Around the neighborhood">
+              <Note label="Where things stand" lines={residentNote(summary)} signOff="— the NeighborAid desk" />
               {summary.toRate.length > 0 && (
                 <div className="side-card side-card--accent">
                   <p className="kicker kicker--plain">Say thanks</p>

@@ -276,7 +276,7 @@ const Contact = () => {
       />
       {canRate ? (
         <>
-          <div className="toolbar">
+          <div className="toolbar" data-tour="contact">
             <Tabs
               idBase="contact"
               label="Contact sections"

@@ -110,6 +110,8 @@ const NewRequest = () => {
       navigate(data?.id ? `/my-requests?highlight=${data.id}` : "/my-requests");
     } catch (err) {
       setServerError(errorMessage(err, "We couldn't post your request. Please try again."));
+      // The button is at the bottom of a long form; bring the message into view.
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
       setSubmitting(false);
     }
@@ -139,7 +141,7 @@ const NewRequest = () => {
         <form className="card card--pad-lg form compose__form" onSubmit={handleSubmit} noValidate>
           <Alert>{serverError}</Alert>
 
-          <fieldset className="form-section form-section--first">
+          <fieldset className="form-section form-section--first" data-tour="request-form">
             <legend className="form-section__title">
               <span className="form-section__num">1.</span> The request
             </legend>

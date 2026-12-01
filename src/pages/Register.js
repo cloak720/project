@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Eye, EyeOff } from "lucide-react";
 import api, { errorMessage } from "../lib/api";
-import { ROLES, homePathFor } from "../lib/auth";
+import { ROLES, homePathFor, login } from "../lib/auth";
 import { validate, passwordStrength, MIN_AGE } from "../lib/validation";
 import { useSession } from "../context/AppContext";
 import useTitle from "../hooks/useTitle";
@@ -74,7 +74,12 @@ const Register = () => {
         age: Number(values.age),
         role: values.role,
       });
-      navigate("/login", { state: { registered: true, email } });
+      // Straight in, no second login. Once the session exists this page redirects to the right home.
+      try {
+        await login(email, values.password, { isNew: true });
+      } catch {
+        navigate("/login", { state: { registered: true, email } });
+      }
     } catch (err) {
       setServerError(errorMessage(err, "We couldn't create your account. Please try again."));
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -95,7 +100,7 @@ const Register = () => {
       wide
       kicker="Join the neighborhood"
       title="A free account, in about a minute."
-      lede="Tell us a little about yourself. You can change any of this later from your profile."
+      lede="Tell us a little about yourself. You can update your details later from your profile."
       footer={
         <>
           Already a member? <Link to="/login">Log in</Link>

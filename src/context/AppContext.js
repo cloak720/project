@@ -40,7 +40,7 @@ const SessionProvider = ({ children }) => {
 
 /* ---------- Theme ---------- */
 
-const ThemeContext = createContext({ theme: "light", toggleTheme: () => {} });
+const ThemeContext = createContext({ theme: "light", setTheme: () => {}, toggleTheme: () => {} });
 
 export const useTheme = () => useContext(ThemeContext);
 
@@ -67,7 +67,7 @@ const ThemeProvider = ({ children }) => {
     }
   }, [theme]);
 
-  const value = useMemo(() => ({ theme, toggleTheme: () => setTheme((t) => (t === "light" ? "dark" : "light")) }), [theme]);
+  const value = useMemo(() => ({ theme, setTheme, toggleTheme: () => setTheme((t) => (t === "light" ? "dark" : "light")) }), [theme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 

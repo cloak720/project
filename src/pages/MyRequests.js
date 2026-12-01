@@ -138,6 +138,7 @@ const MyRequests = () => {
   return (
     <div className="container page">
       <PageHead
+        tour="my-requests"
         kicker="Your notices"
         title="My requests"
         lede="Follow each request from the noticeboard to done, and see who's helping."

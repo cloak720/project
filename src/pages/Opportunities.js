@@ -43,7 +43,7 @@ const Roster = ({ volunteers, contacts }) =>
   );
 
 const Opportunities = () => {
-  useTitle("Opportunities");
+  useTitle("Projects");
   const session = useSession();
   const toast = useToast();
   const confirm = useConfirm();
@@ -200,7 +200,8 @@ const Opportunities = () => {
   return (
     <div className="container page">
       <PageHead
-        kicker={isAdmin ? "Manage listings" : "What's on"}
+        tour="projects"
+        kicker={isAdmin ? "Manage listings" : "Community projects"}
         title="Around the neighborhood"
         lede={
           isAdmin

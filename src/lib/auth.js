@@ -1,12 +1,7 @@
 import api from "./api";
+import { TUTORIAL, setTutorialStatus } from "./tutorial";
 
-export const ROLES = { ADMIN: 0, USER: 1, VOLUNTEER: 2 };
-
-export const ROLE_LABELS = {
-  [ROLES.ADMIN]: "Admin",
-  [ROLES.USER]: "Resident",
-  [ROLES.VOLUNTEER]: "Volunteer",
-};
+export { ROLES, ROLE_LABELS, homePathFor } from "./roles";
 
 const KEYS = ["userId", "role", "userEmail", "userName", "userLastName"];
 const EXPIRED_KEY = "sessionExpired";
@@ -62,6 +57,15 @@ export const consumeSessionExpired = () => {
   return expired;
 };
 
+/** Logs in and saves the session. Pass isNew right after sign-up so the tutorial opens. Resolves to the role. */
+export const login = async (email, password, { isNew = false } = {}) => {
+  const { data } = await api.post("/user/login", { email, password });
+  const role = Number(data.role);
+  if (isNew) setTutorialStatus(data.userId, TUTORIAL.PENDING);
+  saveSession({ userId: data.userId, role, email: data.email, firstName: data.firstName, lastName: data.lastName });
+  return role;
+};
+
 /** Ends the server session too; local state is cleared even if the call fails. */
 export const logout = async () => {
   try {
@@ -71,10 +75,4 @@ export const logout = async () => {
   } finally {
     clearSession();
   }
-};
-
-export const homePathFor = (role) => {
-  if (role === ROLES.ADMIN) return "/admin-dashboard";
-  if (role === ROLES.VOLUNTEER) return "/volunteer-home";
-  return "/";
 };

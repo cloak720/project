@@ -1,10 +1,11 @@
 import React, { Suspense, lazy, useEffect, useRef } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { MotionConfig, motion } from "framer-motion";
-import { AppProviders } from "./context/AppContext";
+import { AppProviders, useSession } from "./context/AppContext";
 import { ROLES } from "./lib/auth";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
+import TabBar from "./components/layout/TabBar";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -12,12 +13,14 @@ import Register from "./pages/Register";
 import Logout from "./pages/Logout";
 import { Terms, Privacy } from "./pages/Legal";
 import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
 import NewRequest from "./pages/NewRequest";
 import MyRequests from "./pages/MyRequests";
 import VolunteerDashboard from "./pages/VolunteerDashboard";
 import Opportunities from "./pages/Opportunities";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import { TutorialProvider, useTutorial } from "./components/Tutorial";
 import { Loading } from "./components/ui";
 
 // Admin-only screens load on demand, so residents and volunteers never download them.
@@ -40,6 +43,8 @@ const guard = (roles, element) => <ProtectedRoute roles={roles}>{element}</Prote
 
 const Shell = () => {
   const { pathname } = useLocation();
+  const session = useSession();
+  const tutorial = useTutorial();
   const mainRef = useRef(null);
   const firstRender = useRef(true);
   const isAuth = AUTH_PAGES.includes(pathname);
@@ -55,7 +60,7 @@ const Shell = () => {
   }, [pathname]);
 
   return (
-    <div className="app">
+    <div className={`app ${session && !isAuth ? "app--tabbar" : ""}`} inert={tutorial.active}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -72,6 +77,7 @@ const Shell = () => {
               <Route path="/privacy" element={<Privacy />} />
 
               <Route path="/user-profile" element={guard(ANY, <Profile />)} />
+              <Route path="/settings" element={guard(ANY, <Settings />)} />
               <Route path="/volunteer-opportunities" element={guard(ANY, <Opportunities />)} />
               <Route path="/contact" element={guard([USER, VOLUNTEER], <Contact />)} />
 
@@ -91,6 +97,7 @@ const Shell = () => {
         </motion.div>
       </main>
       {!isAuth && <Footer />}
+      {session && !isAuth && <TabBar session={session} />}
     </div>
   );
 };
@@ -99,7 +106,9 @@ const App = () => (
   <AppProviders>
     <MotionConfig reducedMotion="user">
       <Router>
-        <Shell />
+        <TutorialProvider>
+          <Shell />
+        </TutorialProvider>
       </Router>
     </MotionConfig>
   </AppProviders>

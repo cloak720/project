@@ -367,7 +367,7 @@ const AdminDashboard = () => {
         ]}
       />
 
-      <div className="toolbar toolbar--spaced">
+      <div className="toolbar toolbar--spaced" data-tour="admin-tabs">
         <Tabs
           idBase="admin"
           label="Dashboard sections"

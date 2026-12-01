@@ -25,6 +25,9 @@ The interface is designed like a warm community newspaper turned into an app: ed
 - **Opportunities**: create, edit and delete listings and see who has signed up. The volunteer limit can't be set below the number already signed up.
 
 ### Everywhere
+- **Guided tutorial**: new members are signed straight in after registering and shown around the real screens, with steps for their role. Anyone can replay it from **Settings → Need a tutorial?** Progress is remembered per account in the browser. Steps live in `src/lib/tutorial.js` and point at elements marked `data-tour`.
+- **Settings**: tutorial, light/dark appearance, log out and account deletion.
+- On phones, a bottom tab bar keeps the main pages one tap away.
 - Light and dark themes (remembered per browser, defaulting to the system setting).
 - Notifications derived from real data: requests accepted or completed, replies to your messages, new reviews, and unanswered messages for admins.
 - Accessible by design: semantic landmarks, skip link, labelled forms with inline errors, keyboard-navigable tabs and star ratings, native modal dialogs for destructive actions, visible focus states and reduced-motion support.

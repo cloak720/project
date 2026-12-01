@@ -43,8 +43,8 @@ export const SkeletonGrid = ({ count = 3, height = 220, label = "Loading" }) => 
 
 /* ---------- Headings ---------- */
 
-export const PageHead = ({ kicker, title, lede, actions, children }) => (
-  <motion.header className="page-head" {...fadeUp}>
+export const PageHead = ({ kicker, title, lede, actions, tour, children }) => (
+  <motion.header className="page-head" data-tour={tour} {...fadeUp}>
     <div className="page-head__text">
       {kicker && <p className="kicker">{kicker}</p>}
       <h1>{title}</h1>

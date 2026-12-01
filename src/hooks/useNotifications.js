@@ -93,8 +93,8 @@ const useNotifications = (session) => {
     return () => clearInterval(t);
   }, [refresh]);
 
-  const markAllRead = () => {
-    const keys = Array.from(new Set([...seen, ...items.map((i) => i.key)]));
+  const markSeen = (list) => {
+    const keys = Array.from(new Set([...seen, ...list.map((i) => i.key)]));
     setSeen(keys);
     try {
       localStorage.setItem(seenKey(userId), JSON.stringify(keys));
@@ -102,9 +102,11 @@ const useNotifications = (session) => {
       // Read state just won't persist across reloads.
     }
   };
+  const markRead = (item) => markSeen([item]);
+  const markAllRead = () => markSeen(items);
 
   const unread = items.filter((i) => !seen.includes(i.key));
-  return { items, unread, isUnread: (i) => !seen.includes(i.key), markAllRead, refresh };
+  return { items, unread, isUnread: (i) => !seen.includes(i.key), markRead, markAllRead, refresh };
 };
 
 export default useNotifications;

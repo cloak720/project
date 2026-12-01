@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
-import api, { errorMessage } from "../lib/api";
-import { consumeSessionExpired, homePathFor, saveSession } from "../lib/auth";
+import { errorMessage } from "../lib/api";
+import { consumeSessionExpired, homePathFor, login } from "../lib/auth";
 import { useSession } from "../context/AppContext";
 import useTitle from "../hooks/useTitle";
 import AuthLayout from "../components/layout/AuthLayout";
@@ -36,9 +36,7 @@ const Login = () => {
     setLoading(true);
     setError("");
     try {
-      const { data } = await api.post("/user/login", { email: email.trim().toLowerCase(), password });
-      const role = Number(data.role);
-      saveSession({ userId: data.userId, role, email: data.email, firstName: data.firstName, lastName: data.lastName });
+      const role = await login(email.trim().toLowerCase(), password, { isNew: !!location.state?.registered });
       const from = location.state?.from;
       navigate(from && !from.startsWith("/login") ? from : homePathFor(role), { replace: true });
     } catch (err) {

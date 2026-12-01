@@ -163,7 +163,7 @@ export const Privacy = () => (
           <ul>
             <li>You can view and edit your details at any time on your profile.</li>
             <li>You can withdraw a request until a volunteer accepts it.</li>
-            <li>You can delete your account yourself, at any time, from your profile page.</li>
+            <li>You can delete your account yourself, at any time, from your settings page.</li>
           </ul>
         ),
       },

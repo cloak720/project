@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, CheckCheck, ChevronDown, LogOut, Menu, Moon, PlusCircle, Sun, UserRound, X } from "lucide-react";
+import { Bell, CheckCheck, ChevronDown, LogOut, Menu, Moon, PlusCircle, Settings, Sun, UserRound, X } from "lucide-react";
 import { logout, ROLES, ROLE_LABELS, homePathFor } from "../../lib/auth";
 import { longDate } from "../../lib/format";
 import { useSession, useTheme } from "../../context/AppContext";
@@ -14,17 +14,17 @@ const NAV = {
   [ROLES.USER]: [
     { to: "/", label: "Home", end: true },
     { to: "/my-requests", label: "My requests" },
-    { to: "/volunteer-opportunities", label: "Opportunities" },
+    { to: "/volunteer-opportunities", label: "Projects" },
     { to: "/contact", label: "Contact" },
   ],
   [ROLES.VOLUNTEER]: [
     { to: "/volunteer-home", label: "Dashboard" },
-    { to: "/volunteer-opportunities", label: "Opportunities" },
+    { to: "/volunteer-opportunities", label: "Projects" },
     { to: "/contact", label: "Contact" },
   ],
   [ROLES.ADMIN]: [
     { to: "/admin-dashboard", label: "Dashboard" },
-    { to: "/volunteer-opportunities", label: "Opportunities" },
+    { to: "/volunteer-opportunities", label: "Projects" },
   ],
 };
 
@@ -47,7 +47,7 @@ const ThemeToggle = () => {
   return (
     <button
       type="button"
-      className="icon-btn"
+      className="icon-btn theme-toggle"
       onClick={toggleTheme}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       title={dark ? "Morning edition (light)" : "Evening edition (dark)"}
@@ -60,7 +60,7 @@ const ThemeToggle = () => {
 const Notifications = ({ session }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const { items, unread, isUnread, markAllRead, refresh } = useNotifications(session);
+  const { items, unread, isUnread, markRead, markAllRead, refresh } = useNotifications(session);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
 
@@ -74,6 +74,7 @@ const Notifications = ({ session }) => {
       <button
         type="button"
         className="icon-btn"
+        data-tour="notices"
         onClick={toggle}
         aria-label={`Notifications${unread.length ? `, ${unread.length} unread` : ""}`}
         aria-expanded={open}
@@ -99,7 +100,14 @@ const Notifications = ({ session }) => {
               <ul className="notif-list">
                 {items.map((n) => (
                   <li key={n.key}>
-                    <Link to={n.to} className={`notif ${isUnread(n) ? "is-unread" : ""}`} onClick={close}>
+                    <Link
+                      to={n.to}
+                      className={`notif ${isUnread(n) ? "is-unread" : ""}`}
+                      onClick={() => {
+                        markRead(n);
+                        close();
+                      }}
+                    >
                       <span className={`notif__pip notif__pip--${n.tone}`} aria-hidden="true" />
                       <span className="notif__text">
                         <span className="notif__title">{n.title}</span>
@@ -126,7 +134,7 @@ const UserMenu = ({ session, onLogout }) => {
 
   return (
     <div className="popover-anchor user-menu" ref={ref}>
-      <button type="button" className="user-chip" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true">
+      <button type="button" className="user-chip" data-tour="account" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true">
         <Avatar person={session} size="sm" />
         <span className="user-chip__text">
           <span className="user-chip__name">{session.firstName || "Account"}</span>
@@ -146,6 +154,9 @@ const UserMenu = ({ session, onLogout }) => {
             <Link to="/user-profile" className="menu-item" onClick={close}>
               <UserRound size={16} /> Your profile
             </Link>
+            <Link to="/settings" className="menu-item" onClick={close}>
+              <Settings size={16} /> Settings &amp; tutorial
+            </Link>
             <button type="button" className="menu-item" onClick={onLogout}>
               <LogOut size={16} /> Log out
             </button>
@@ -164,12 +175,9 @@ const Header = () => {
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  const headerRef = useRef(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  useDismiss(headerRef, menuOpen, closeMenu);
 
   const handleLogout = async () => {
     await logout();
@@ -178,9 +186,11 @@ const Header = () => {
 
   const links = session ? NAV[session.role] || [] : [];
   const isResident = session?.role === ROLES.USER;
+  // These pages already lead with their own version of this button; don't show it twice.
+  const showAsk = isResident && !["/", "/my-requests", "/user-request"].includes(pathname);
 
   return (
-    <header className="masthead">
+    <header className={`masthead ${session ? "masthead--member" : ""}`} ref={headerRef}>
       <div className="dateline">
         <div className="container dateline__inner">
           <span>{longDate()}</span>
@@ -204,7 +214,7 @@ const Header = () => {
           )}
 
           <div className="masthead__actions">
-            {isResident && (
+            {showAsk && (
               <Link to="/user-request" className="btn btn--primary btn--sm masthead__cta">
                 <PlusCircle size={16} /> Ask for help
               </Link>
@@ -217,6 +227,7 @@ const Header = () => {
                 <button
                   type="button"
                   className="icon-btn masthead__burger"
+                  data-tour="account"
                   onClick={() => setMenuOpen((o) => !o)}
                   aria-label={menuOpen ? "Close menu" : "Open menu"}
                   aria-expanded={menuOpen}
@@ -263,6 +274,9 @@ const Header = () => {
               )}
               <NavLink to="/user-profile" className="mobile-nav__link">
                 Your profile
+              </NavLink>
+              <NavLink to="/settings" className="mobile-nav__link">
+                Settings &amp; tutorial
               </NavLink>
               <button type="button" className="mobile-nav__link" onClick={handleLogout}>
                 Log out

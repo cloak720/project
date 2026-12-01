@@ -380,7 +380,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: var(--s-10);
-  margin-top: var(--s-10);
+  margin-top: var(--s-8);
+}
+
+.front__grid > * {
+  align-self: start;
 }
 
 .front__grid .grid {
@@ -1445,6 +1449,27 @@
   }
 }
 
+/* In the sidebar the note is narrower, so the writing comes down a size. */
+.sidebar .note {
+  margin: var(--s-3) 0 var(--s-2);
+  padding: 26px 18px 18px 42px;
+  background-image:
+    linear-gradient(90deg, transparent 28px, color-mix(in srgb, var(--brick) 35%, transparent) 28px, color-mix(in srgb, var(--brick) 35%, transparent) 29.5px, transparent 29.5px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 29px, var(--rule) 29px, var(--rule) 30px);
+  background-position: 0 0, 0 22px;
+}
+
+.sidebar .note__lines {
+  font-size: 1.28rem;
+  line-height: 30px;
+}
+
+.sidebar .note__sign {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 30px;
+}
+
 /* ---------- Noticeboard: requests pinned up like paper ---------- */
 
 .clip--pinned {
@@ -1503,14 +1528,54 @@
   margin-bottom: 6px;
 }
 
-/* ---------- Profile: account deletion ---------- */
+/* ---------- Settings ---------- */
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-6);
+}
+
+.setting > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.setting h2 {
+  margin-bottom: var(--s-1);
+  font-size: 1.25rem;
+}
+
+.setting .segmented {
+  flex: 0 1 320px;
+  min-width: 260px;
+}
+
+.setting__email {
+  margin-bottom: var(--s-2);
+  overflow-wrap: anywhere;
+}
+
+.profile__more {
+  margin-top: var(--s-6);
+}
+
+@media (max-width: 640px) {
+  .setting .btn,
+  .setting .segmented {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Settings: account deletion ---------- */
 
 .danger-zone {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--s-3);
-  margin-top: var(--s-8);
   border-color: color-mix(in srgb, var(--brick) 30%, var(--rule));
 }
 
