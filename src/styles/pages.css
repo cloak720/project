@@ -784,10 +784,6 @@
   min-width: 0;
 }
 
-.event__body .clip__kicker {
-  flex-wrap: wrap;
-}
-
 .event__title {
   display: flex;
   align-items: center;
